@@ -251,7 +251,7 @@ function enrich(v){
     price:price, fin:fin,
     disc:(price>fin&&price>0)?Math.round((1-fin/price)*100):0,
     img:img?img.replace(/\/orig$/,'/x480'):'', imgO:img,
-    url:v.relative_link_url||('/products/'+v.slug),
+    url:'https://maxigas.store'+(v.relative_link_url||('/products/'+v.slug)),
     qty:+v.total_quantity||0,
     rating:(v.feedback_summary&&v.feedback_summary.rating)||0,
     fb:(v.feedback_summary&&v.feedback_summary.feedback_count)||0

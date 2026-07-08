@@ -73,6 +73,10 @@ html,body{margin:0;padding:0;background:#fff;font-family:-apple-system,BlinkMacS
 .mgx-p{font-size:18px;font-weight:700;color:var(--red)}
 .mgx-p.noD{color:var(--ink)}
 .mgx-pold{color:var(--mut);text-decoration:line-through;font-size:13px}
+.mgx-perks{display:flex;flex-direction:column;gap:3px;margin-top:5px;font-size:12.5px}
+.mgx-plus i{font-style:normal;background:#8341EF;color:#fff;border-radius:999px;padding:1px 7px;font-weight:700;margin-right:5px}
+.mgx-split{color:var(--ink)}
+.mgx-split i{display:inline-block;width:12px;height:12px;border-radius:50%;background:conic-gradient(#25C168 0 75%,#E6E9EF 75% 100%);margin-right:6px;vertical-align:-1px}
 .mgx-sub{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:12.5px;color:var(--mut)}
 .mgx-star{color:#F5A623}
 .mgx-go{margin-top:10px;height:38px;border:0;border-radius:999px;background:var(--blue);color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center}
@@ -179,7 +183,9 @@ var PER_PAGE=100;          // если сервер режет — код сам
 var MAX_PAGES=40;          // предохранитель
 var CACHE_KEY='mgx_cat_v3';
 var CACHE_TTL=20*60*1000;  // 20 минут
-var PAGE_SIZE=24;          // карточек за раз в выдаче
+var PAGE_SIZE=24;
+var PLUS_RATE=0.01;   // баллы Плюса: 1% от цены (как у Яндекс Пэй на сайте)
+var SPLIT_PARTS=4;    // Сплит: цена / 4 платежа          // карточек за раз в выдаче
 
 /* Нормализация брендов: грязь Озона -> канон */
 var BRAND_MAP={'tomasetto':'Tomasetto','tomasetto achille':'Tomasetto','stag':'STAG','ac stag':'STAG',
@@ -397,6 +403,8 @@ function sorted(list){
   return l;
 }
 function fmt(n){return n.toLocaleString('ru-RU')}
+function plural(n,one,few,many){var m10=n%10,m100=n%100;
+  return (m10===1&&m100!==11)?one:((m10>=2&&m10<=4&&(m100<10||m100>=20))?few:many)}
 function card(p){
   var im=p.img?'<img loading="lazy" src="'+p.img+'" alt="" onerror="this.onerror=null;this.src=\''+p.imgO+'\'">':'';
   return '<a class="mgx-card" href="'+p.url+'">'
@@ -404,14 +412,17 @@ function card(p){
     +'<div class="mgx-name">'+p.name+'</div>'
     +'<div class="mgx-prices"><span class="mgx-p'+(p.disc?'':' noD')+'">'+fmt(p.fin)+' ₽</span>'
     +(p.disc?'<span class="mgx-pold">'+fmt(p.price)+' ₽</span>':'')+'</div>'
+    +'<div class="mgx-perks">'
+    +'<span class="mgx-plus"><i>+'+Math.round(p.fin*PLUS_RATE)+'</i> '+plural(Math.round(p.fin*PLUS_RATE),'балл','балла','баллов')+' Плюса</span>'
+    +'<span class="mgx-split"><i></i>'+fmt(Math.ceil(p.fin/SPLIT_PARTS))+' ₽ в Сплит</span>'
+    +'</div>'
     +'<div class="mgx-sub"><span>'+(p.qty>0?'В наличии':'<span class="mgx-out">Под заказ</span>')+'</span>'
     +(p.fb?'<span><span class="mgx-star">★</span> '+p.rating+' ('+p.fb+')</span>':'')+'</div>'
     +'<span class="mgx-go">В карточку товара</span></a>';
 }
 function updateMeta(){
   var f=filtered();
-  var w=(f.length%10===1&&f.length%100!==11)?'товар':((f.length%10>=2&&f.length%10<=4&&(f.length%100<10||f.length%100>=20))?'товара':'товаров');
-  $('mgxCount').textContent=f.length+' '+w;
+  $('mgxCount').textContent=f.length+' '+plural(f.length,'товар','товара','товаров');
   return f;
 }
 function render(){

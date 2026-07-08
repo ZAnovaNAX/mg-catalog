@@ -101,7 +101,10 @@ html,body{margin:0;padding:0;background:#fff;font-family:-apple-system,BlinkMacS
 @media (max-width:920px){
   .mgx-body{grid-template-columns:1fr}
   .mgx-fbtn{display:inline-flex}
-  .mgx-sort{display:none}
+  .mgx-count{font-size:16px}
+  .mgx-top{flex-wrap:wrap;gap:8px}
+  .mgx-top .mgx-sort{margin-left:auto;height:40px;max-width:46vw}
+  .mgx-fbtn{height:40px}
   .mgx-side{display:none;position:fixed;inset:0;z-index:1000;max-height:none;border-radius:0;padding-bottom:90px}
   .mgx-side.open{display:block}
   .mgx-x{display:block}
@@ -187,7 +190,7 @@ var API='https://maxigas.store/api/customer/v1/catalog';
 var PER_PAGE=100;          // если сервер режет — код сам подстроится
 var MAX_PAGES=40;          // предохранитель
 var CACHE_KEY='mgx_cat_v4';
-var CACHE_TTL=20*60*1000;  // 20 минут
+var CACHE_TTL=30*60*1000;  // 30 минут
 var PAGE_SIZE=24;
 var YAPAY_MID='011691f1-a442-49fe-8979-326c2b74fb80'; // merchant_id Яндекс Пэй магазина          // карточек за раз в выдаче
 
@@ -281,38 +284,36 @@ function fetchPage(page,perPage){
 }
 function loadCatalog(){
   try{
-    var c=JSON.parse(sessionStorage.getItem(CACHE_KEY)||'null');
+    var c=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');
     if(c&&Date.now()-c.t<CACHE_TTL&&c.items&&c.items.length){
       ALL=c.items;TOTAL_SRV=c.total;loadedAll=true;render();return;
     }
   }catch(e){}
   skeletons();
-  var page=1;
-  function next(){
-    fetchPage(page,PER_PAGE).then(function(d){
-      TOTAL_SRV=d.total_count||0;
-      var got=(d.views||[]).map(function(w){return enrich(w.cards[0].selectedVariant)});
-      ALL=ALL.concat(got);
-      if(page===1)render();else{updateFacets();updateMeta()}
-      var stepGot=got.length;
-      if(ALL.length<TOTAL_SRV&&stepGot>0&&page<MAX_PAGES){
-        page++;$('mgxLoad').hidden=false;
-        $('mgxLoad').textContent='Загружаем каталог… '+ALL.length+' из '+TOTAL_SRV;
-        setTimeout(next,60);
-      }else{
-        loadedAll=true;$('mgxLoad').hidden=true;
-        try{
-          sessionStorage.setItem(CACHE_KEY,JSON.stringify({t:Date.now(),total:TOTAL_SRV,items:ALL}));
-        }catch(e){}
-        render();
-      }
-    }).catch(function(e){
-      $('mgxLoad').hidden=false;
-      $('mgxLoad').textContent='Не удалось загрузить каталог. Обновите страницу.';
-      console.error('MGX',e);
+  function toItems(d){return (d.views||[]).map(function(w){return enrich(w.cards[0].selectedVariant)})}
+  fetchPage(1,PER_PAGE).then(function(d){
+    TOTAL_SRV=d.total_count||0;
+    var first=toItems(d), got=first.length;
+    ALL=first; render();
+    var pages=Math.min(MAX_PAGES, got>0?Math.ceil(TOTAL_SRV/got):1);
+    if(pages<=1){loadedAll=true;saveCache();return}
+    $('mgxLoad').hidden=false;
+    $('mgxLoad').textContent='Загружаем каталог…';
+    var reqs=[];
+    for(var p=2;p<=pages;p++)reqs.push(fetchPage(p,PER_PAGE).then(toItems).catch(function(){return []}));
+    Promise.all(reqs).then(function(parts){
+      for(var i=0;i<parts.length;i++)ALL=ALL.concat(parts[i]);
+      loadedAll=true;$('mgxLoad').hidden=true;
+      saveCache();render();
     });
+  }).catch(function(e){
+    $('mgxLoad').hidden=false;
+    $('mgxLoad').textContent='Не удалось загрузить каталог. Обновите страницу.';
+    console.error('MGX',e);
+  });
+  function saveCache(){
+    try{localStorage.setItem(CACHE_KEY,JSON.stringify({t:Date.now(),total:TOTAL_SRV,items:ALL}))}catch(e){}
   }
-  next();
 }
 function skeletons(){
   grid.innerHTML='';

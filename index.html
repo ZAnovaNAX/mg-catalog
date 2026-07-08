@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Каталог MAXIGAS</title>
+<base target="_top">
+<style>
+html,body{margin:0;padding:0;background:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"YS Text",Arial,sans-serif}
+.mgx{--blue:#1851CF;--blue-d:#123FA3;--red:#E8352E;--ink:#0F1B33;--mut:#6B7686;--line:#E6E9EF;--bg:#F5F6F8;
+  max-width:1440px;margin:0 auto;padding:8px 16px 32px;color:var(--ink);font-size:15px;line-height:1.35}
+.mgx *{box-sizing:border-box}
+.mgx button{font:inherit;cursor:pointer}
+.mgx input,.mgx select{font:inherit;color:inherit}
+
+/* top bar */
+.mgx-top{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.mgx-count{font-weight:700;font-size:20px}
+.mgx-top .mgx-sort{margin-left:auto}
+.mgx-boot{grid-column:1/-1;color:var(--mut);padding:40px 0;text-align:center}
+.mgx-sort{height:46px;border:1px solid var(--line);border-radius:999px;background:#fff;padding:0 14px;outline:0}
+.mgx-fbtn{display:none;height:46px;border:1px solid var(--line);border-radius:999px;background:#fff;padding:0 16px;align-items:center;gap:6px}
+.mgx-fcnt{background:var(--blue);color:#fff;border-radius:999px;font-size:12px;min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+
+/* layout */
+.mgx-body{display:grid;grid-template-columns:250px 1fr;gap:24px;align-items:start}
+.mgx-side{position:sticky;top:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;max-height:calc(100vh - 24px);overflow:auto}
+.mgx-side-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.mgx-x{display:none;border:0;background:none;font-size:26px;color:var(--mut)}
+
+.mgx-fgroup{padding:12px 0;border-bottom:1px solid var(--line)}
+.mgx-ftitle{font-weight:600;margin-bottom:8px}
+.mgx-list{display:flex;flex-direction:column;gap:4px}
+.mgx-list-scroll{max-height:216px;overflow:auto;padding-right:4px}
+.mgx-item{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:8px;border:0;background:none;text-align:left;width:100%;color:var(--ink)}
+.mgx-item:hover{background:var(--bg)}
+.mgx-item.on{background:#EAF0FF;color:var(--blue-d);font-weight:600}
+.mgx-item .n{margin-left:auto;color:var(--mut);font-size:12.5px;font-weight:400}
+.mgx-item.off{opacity:.4;pointer-events:none}
+.mgx-cb{width:16px;height:16px;flex:none;border:1.5px solid #C4CBD6;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;background:#fff}
+.mgx-item.on .mgx-cb{background:var(--blue);border-color:var(--blue)}
+.mgx-item.on .mgx-cb::after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(0,-1px)}
+.mgx-brandq{width:100%;height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;outline:0;margin-bottom:8px;background:var(--bg)}
+.mgx-brandq:focus{border-color:var(--blue);background:#fff}
+
+.mgx-chips{display:flex;flex-wrap:wrap;gap:8px}
+.mgx-chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px}
+.mgx-chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.mgx-chip.off{opacity:.4;pointer-events:none}
+
+.mgx-price{display:flex;align-items:center;gap:8px;color:var(--mut)}
+.mgx-price input{width:100%;height:38px;border:1px solid var(--line);border-radius:10px;padding:0 10px;outline:0;-moz-appearance:textfield}
+.mgx-price input::-webkit-outer-spin-button,.mgx-price input::-webkit-inner-spin-button{-webkit-appearance:none}
+.mgx-price input:focus{border-color:var(--blue)}
+
+.mgx-stock{display:flex;align-items:center;gap:10px;padding:14px 0;cursor:pointer}
+.mgx-stock input{width:18px;height:18px;accent-color:var(--blue)}
+.mgx-reset{width:100%;height:42px;border:0;border-radius:999px;background:var(--bg);color:var(--ink);margin-top:4px}
+.mgx-reset:hover{background:#ECEEF2}
+.mgx-apply{display:none;width:100%;height:46px;border:0;border-radius:999px;background:var(--blue);color:#fff;font-weight:600;margin-top:10px}
+
+/* grid & cards */
+.mgx-load{font-size:13px}
+.mgx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.mgx-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;text-decoration:none;color:var(--ink);transition:box-shadow .15s}
+.mgx-card:hover{box-shadow:0 6px 22px rgba(15,27,51,.10)}
+.mgx-img{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--bg);margin-bottom:8px}
+.mgx-img img{width:100%;height:100%;object-fit:contain;display:block}
+.mgx-badge{position:absolute;left:8px;top:8px;background:var(--red);color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px}
+.mgx-name{font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em;margin-bottom:6px}
+.mgx-prices{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mgx-p{font-size:18px;font-weight:700;color:var(--red)}
+.mgx-p.noD{color:var(--ink)}
+.mgx-pold{color:var(--mut);text-decoration:line-through;font-size:13px}
+.mgx-sub{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:12.5px;color:var(--mut)}
+.mgx-star{color:#F5A623}
+.mgx-go{margin-top:10px;height:38px;border:0;border-radius:999px;background:var(--blue);color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center}
+.mgx-card:hover .mgx-go{background:var(--blue-d)}
+.mgx-out{color:var(--mut)}
+
+.mgx-empty{text-align:center;padding:60px 0;color:var(--mut)}
+.mgx-empty b{font-size:18px;color:var(--ink)}
+.mgx-linkbtn{border:0;background:none;color:var(--blue);text-decoration:underline;padding:0}
+.mgx-more-wrap{text-align:center;margin-top:20px}
+.mgx-more{height:46px;padding:0 34px;border:1px solid var(--blue);border-radius:999px;background:#fff;color:var(--blue);font-weight:600}
+.mgx-more:hover{background:#EAF0FF}
+.mgx-skel{aspect-ratio:.72;border-radius:16px;background:linear-gradient(100deg,var(--bg) 40%,#fff 50%,var(--bg) 60%);background-size:200% 100%;animation:mgxsh 1.2s infinite}
+@keyframes mgxsh{to{background-position:-200% 0}}
+
+/* mobile */
+@media (max-width:920px){
+  .mgx-body{grid-template-columns:1fr}
+  .mgx-fbtn{display:inline-flex}
+  .mgx-sort{display:none}
+  .mgx-side{display:none;position:fixed;inset:0;z-index:1000;max-height:none;border-radius:0;padding-bottom:90px}
+  .mgx-side.open{display:block}
+  .mgx-x{display:block}
+  .mgx-apply{display:block;position:fixed;left:16px;right:16px;bottom:16px;width:auto;z-index:1001}
+  .mgx-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+}
+@media (prefers-reduced-motion:reduce){.mgx-skel{animation:none}}
+
+</style>
+</head>
+<body>
+<div class="mgx" id="mgx">
+  <div class="mgx-top">
+    <span id="mgxCount" class="mgx-count"></span>
+    <span id="mgxLoad" class="mgx-load"></span>
+    <select id="mgxSort" class="mgx-sort" aria-label="Сортировка">
+      <option value="pop">Популярные</option>
+      <option value="cheap">Сначала дешевле</option>
+      <option value="exp">Сначала дороже</option>
+      <option value="disc">По размеру скидки</option>
+    </select>
+    <button id="mgxFBtn" class="mgx-fbtn">Фильтры <span id="mgxFCnt" class="mgx-fcnt" hidden></span></button>
+  </div>
+
+  <div class="mgx-body">
+    <aside class="mgx-side" id="mgxSide">
+      <div class="mgx-side-head">
+        <b>Фильтры</b>
+        <button id="mgxSideClose" class="mgx-x" aria-label="Закрыть">&times;</button>
+      </div>
+
+      <div class="mgx-fgroup">
+        <div class="mgx-ftitle">Тип товара</div>
+        <div id="mgxTypes" class="mgx-list"></div>
+      </div>
+
+      <div class="mgx-fgroup">
+        <div class="mgx-ftitle">Бренд</div>
+        <input id="mgxBrandQ" class="mgx-brandq" type="search" placeholder="Найти бренд" autocomplete="off">
+        <div id="mgxBrands" class="mgx-list mgx-list-scroll"></div>
+      </div>
+
+      <div class="mgx-fgroup" id="mgxCylGroup">
+        <div class="mgx-ftitle">Цилиндры</div>
+        <div id="mgxCyls" class="mgx-chips"></div>
+      </div>
+
+      <div class="mgx-fgroup">
+        <div class="mgx-ftitle">Цена, ₽</div>
+        <div class="mgx-price">
+          <input id="mgxPMin" type="number" inputmode="numeric" placeholder="от">
+          <span>—</span>
+          <input id="mgxPMax" type="number" inputmode="numeric" placeholder="до">
+        </div>
+      </div>
+
+      <label class="mgx-stock">
+        <input id="mgxStock" type="checkbox">
+        <span>Только в наличии</span>
+      </label>
+
+      <button id="mgxReset" class="mgx-reset">Сбросить всё</button>
+      <button id="mgxApply" class="mgx-apply">Показать товары</button>
+    </aside>
+
+    <main class="mgx-main">
+      <div id="mgxGrid" class="mgx-grid" aria-live="polite"><div class="mgx-boot">Загружаем каталог… Если это сообщение висит дольше 10 секунд — скрипт секции не запустился, напишите нам.</div></div>
+      <div id="mgxEmpty" class="mgx-empty" hidden>
+        <b>Ничего не нашлось</b>
+        <p>Попробуйте изменить запрос или <button id="mgxReset2" class="mgx-linkbtn">сбросить фильтры</button></p>
+      </div>
+      <div class="mgx-more-wrap"><button id="mgxMore" class="mgx-more" hidden>Показать ещё</button></div>
+    </main>
+  </div>
+</div>
+
+
+<script>
+(function(){
+"use strict";
+/* ================= КОНФИГ ================= */
+var API='https://maxigas.store/api/customer/v1/catalog';
+var PER_PAGE=100;          // если сервер режет — код сам подстроится
+var MAX_PAGES=40;          // предохранитель
+var CACHE_KEY='mgx_cat_v3';
+var CACHE_TTL=20*60*1000;  // 20 минут
+var PAGE_SIZE=24;          // карточек за раз в выдаче
+
+/* Нормализация брендов: грязь Озона -> канон */
+var BRAND_MAP={'tomasetto':'Tomasetto','tomasetto achille':'Tomasetto','stag':'STAG','ac stag':'STAG',
+  'нет бренда':'','valtek':'VALTEK','lovato':'LOVATO','faro':'FARO','novogas':'NOVOGAS','kme':'KME',
+  'aeb':'AEB','brc':'BRC','omb':'OMB','rail':'RAIL','emer':'EMER','gomet':'GOMET','zavoli':'Zavoli',
+  'atiker':'Atiker','fagumit':'Fagumit','concord':'CONCORD','sigma':'Sigma','4save':'4SAVE',
+  'lpgtech':'LPGTECH','maxigas':'MAXIGAS','сфера':'СФЕРА','нзга':'НЗГА','балсити':'Балсити',
+  'czaja filters':'CZAJA','czaja':'CZAJA','transfer oil':'TRANSFER OIL','alex barracuda':'Alex Barracuda'};
+
+/* Восстановление бренда из названия, когда в поле «Нет бренда» */
+var BRAND_FROM_NAME=[
+  ['yota','YOTA'],['omvl','OMVL'],['landi renzo','Landi Renzo'],['tomasetto','Tomasetto'],
+  ['digitronic','Digitronic'],['lovato','LOVATO'],['valtek','VALTEK'],['atiker','Atiker'],
+  ['barracuda','Alex Barracuda'],['stag','STAG'],['brc','BRC'],['hana','HANA'],['rail','RAIL'],
+  ['emer','EMER'],['czaja','CZAJA'],['нзга','НЗГА'],['novogas','NOVOGAS'],['gomet','GOMET'],
+  ['transfer oil','TRANSFER OIL'],['aeb','AEB'],['kme','KME'],['faro','FARO'],['zavoli','Zavoli']
+];
+
+/* Тип товара по названию. ПОРЯДОК ВАЖЕН: первое совпадение побеждает */
+var TYPES=[
+  ['Комплекты ГБО', /комплект гбо|гбо комплект|мини-?кит|монтажный пакет/],
+  ['Ремкомплекты', /ремкомплект|ремонтный комплект/],
+  ['Датчики', /датчик/],
+  ['Фильтры', /фильтр|картридж/],
+  ['Мультиклапаны', /мультиклапан/],
+  ['Редукторы', /редуктор/],
+  ['Форсунки и рампы', /форсун|рампа|рейка|жикл[её]р/],
+  ['ВЗУ и заправка', /взу|заправочн/],
+  ['Баллоны', /баллон/],
+  ['Электроника и ЭБУ', /электронный блок|эбу|блок управлени|проводка|переключател|кнопка|эмулятор|вариатор|контроллер|лямбда|мап[ -]?сенсор|map|разъ[её]м|катушка|реле|ламп|led|зуммер|кабель/],
+  ['Шланги и трубки', /шланг|трубк|рукав/],
+  ['Клапаны и вентили', /клапан|вентил|маховик/],
+  ['Смесители и дозаторы', /смесител|миксер|дозатор/],
+  ['Фитинги и крепёж', /фитинг|тройник|штуцер|муфта|гайк|переходник|соединител|ниппел|болт|хомут|прокладк|кольц|заглушк|уплотнител|фиксатор|вентиляционная камера|изолент|изоляционн|скоба|кронштейн|планка|распределител/],
+  ['Инструмент', /инструмент|труборез|съ[её]мник|ключ|калибровочн|манометр|тестер|сч[её]тчик/],
+  ['Туризм и быт', /палатк|шат[её]р|автоклав|плит|мангал|таганок|чехол|стерилизатор|горелк/]
+];
+var TYPE_OTHER='Прочее';
+
+/* ================= СОСТОЯНИЕ ================= */
+var ALL=[];            // все обогащённые товары
+var TOTAL_SRV=0;       // total_count от API
+var loadedAll=false;
+var S={q:'',type:'',brands:{},cyls:{},pmin:'',pmax:'',stock:false,sort:'pop',shown:PAGE_SIZE};
+
+var $=function(id){return document.getElementById(id)};
+var grid=$('mgxGrid'),side=$('mgxSide');
+
+/* ================= ОБОГАЩЕНИЕ ================= */
+function norm(s){return (s||'').toLowerCase().replace(/ё/g,'е')}
+function enrich(v){
+  var name=v.name||'', ln=norm(name);
+  var brand=BRAND_MAP.hasOwnProperty(norm(v.brand))?BRAND_MAP[norm(v.brand)]:(v.brand||'');
+  if(!brand){
+    for(var i=0;i<BRAND_FROM_NAME.length;i++){
+      if(ln.indexOf(BRAND_FROM_NAME[i][0])>-1){brand=BRAND_FROM_NAME[i][1];break}
+    }
+  }
+  var type=TYPE_OTHER;
+  for(var t=0;t<TYPES.length;t++){ if(TYPES[t][1].test(ln)){type=TYPES[t][0];break} }
+  var cyls=[], m=ln.match(/(\d)\s*[-–\/]\s*(\d)\s*цилиндр/);
+  if(m){cyls=[+m[1],+m[2]]}
+  else{ m=ln.match(/(\d)\s*(?:цилиндр|цил(?![а-я])|ц(?![а-я0-9]))/); if(m)cyls=[+m[1]] }
+  var img=(v.media_items&&v.media_items[0]&&v.media_items[0].payload)?v.media_items[0].payload.file_path:'';
+  var price=+v.price||0, fin=+v.final_price||price;
+  return {
+    id:v.id, name:name, ln:ln+' '+norm(brand),
+    brand:brand||'Без бренда', type:type, cyls:cyls,
+    price:price, fin:fin,
+    disc:(price>fin&&price>0)?Math.round((1-fin/price)*100):0,
+    img:img?img.replace(/\/orig$/,'/x480'):'', imgO:img,
+    url:v.relative_link_url||('/products/'+v.slug),
+    qty:+v.total_quantity||0,
+    rating:(v.feedback_summary&&v.feedback_summary.rating)||0,
+    fb:(v.feedback_summary&&v.feedback_summary.feedback_count)||0
+  };
+}
+
+/* ================= ЗАГРУЗКА ================= */
+function fetchPage(page,perPage){
+  return fetch(API,{method:'POST',body:JSON.stringify({
+    statuses:['PUBLISHED'],characteristics:[],page:page,per_page:perPage,
+    collection_slug:'',category_slug:'',search_text:'',
+    has_discount_only:false,high_rating_only:false
+  })}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
+}
+function loadCatalog(){
+  try{
+    var c=JSON.parse(sessionStorage.getItem(CACHE_KEY)||'null');
+    if(c&&Date.now()-c.t<CACHE_TTL&&c.items&&c.items.length){
+      ALL=c.items;TOTAL_SRV=c.total;loadedAll=true;render();return;
+    }
+  }catch(e){}
+  skeletons();
+  var page=1;
+  function next(){
+    fetchPage(page,PER_PAGE).then(function(d){
+      TOTAL_SRV=d.total_count||0;
+      var got=(d.views||[]).map(function(w){return enrich(w.cards[0].selectedVariant)});
+      ALL=ALL.concat(got);
+      if(page===1)render();else{updateFacets();updateMeta()}
+      var stepGot=got.length;
+      if(ALL.length<TOTAL_SRV&&stepGot>0&&page<MAX_PAGES){
+        page++;$('mgxLoad').hidden=false;
+        $('mgxLoad').textContent='Загружаем каталог… '+ALL.length+' из '+TOTAL_SRV;
+        setTimeout(next,60);
+      }else{
+        loadedAll=true;$('mgxLoad').hidden=true;
+        try{
+          sessionStorage.setItem(CACHE_KEY,JSON.stringify({t:Date.now(),total:TOTAL_SRV,items:ALL}));
+        }catch(e){}
+        render();
+      }
+    }).catch(function(e){
+      $('mgxLoad').hidden=false;
+      $('mgxLoad').textContent='Не удалось загрузить каталог. Обновите страницу.';
+      console.error('MGX',e);
+    });
+  }
+  next();
+}
+function skeletons(){
+  grid.innerHTML='';
+  for(var i=0;i<8;i++){var d=document.createElement('div');d.className='mgx-skel';grid.appendChild(d)}
+}
+
+/* ================= ФИЛЬТРАЦИЯ ================= */
+function activeCount(){
+  var n=0;if(S.type)n++;n+=Object.keys(S.brands).length;n+=Object.keys(S.cyls).length;
+  if(S.pmin!==''||S.pmax!=='')n++;if(S.stock)n++;return n;
+}
+function passQ(p){
+  if(!S.q)return true;
+  var toks=norm(S.q).split(/\s+/).filter(Boolean);
+  for(var i=0;i<toks.length;i++)if(p.ln.indexOf(toks[i])===-1)return false;
+  return true;
+}
+function passType(p){return !S.type||p.type===S.type}
+function passBrand(p){var k=Object.keys(S.brands);return !k.length||S.brands[p.brand]}
+function passCyl(p){
+  var k=Object.keys(S.cyls);if(!k.length)return true;
+  for(var i=0;i<p.cyls.length;i++)if(S.cyls[p.cyls[i]])return true;
+  return false;
+}
+function passPrice(p){
+  if(S.pmin!==''&&p.fin<+S.pmin)return false;
+  if(S.pmax!==''&&p.fin>+S.pmax)return false;return true;
+}
+function passStock(p){return !S.stock||p.qty>0}
+function filtered(except){
+  return ALL.filter(function(p){
+    return passQ(p)
+      &&(except==='type'||passType(p))
+      &&(except==='brand'||passBrand(p))
+      &&(except==='cyl'||passCyl(p))
+      &&passPrice(p)&&passStock(p);
+  });
+}
+
+/* ================= ФАСЕТЫ ================= */
+function counts(list,key){
+  var m={};
+  list.forEach(function(p){
+    if(key==='cyl'){p.cyls.forEach(function(c){m[c]=(m[c]||0)+1})}
+    else{var v=p[key];m[v]=(m[v]||0)+1}
+  });
+  return m;
+}
+function updateFacets(){
+  /* Тип товара */
+  var tc=counts(filtered('type'),'type');
+  var typeOrder=TYPES.map(function(t){return t[0]}).concat([TYPE_OTHER]);
+  var th='<button class="mgx-item'+(S.type?'':' on')+'" data-type=""><span>Все типы</span><span class="n">'+filtered('type').length+'</span></button>';
+  typeOrder.forEach(function(t){
+    var n=tc[t]||0;if(!n&&S.type!==t)return;
+    th+='<button class="mgx-item'+(S.type===t?' on':'')+(n?'':' off')+'" data-type="'+t+'"><span>'+t+'</span><span class="n">'+n+'</span></button>';
+  });
+  $('mgxTypes').innerHTML=th;
+
+  /* Бренды */
+  var bc=counts(filtered('brand'),'brand');
+  var bq=norm($('mgxBrandQ').value);
+  var brands=Object.keys(bc).sort(function(a,b){
+    if(a==='Без бренда')return 1;if(b==='Без бренда')return -1;
+    return bc[b]-bc[a]||a.localeCompare(b,'ru');
+  });
+  var bh='';
+  brands.forEach(function(b){
+    if(bq&&norm(b).indexOf(bq)===-1&&!S.brands[b])return;
+    bh+='<button class="mgx-item'+(S.brands[b]?' on':'')+'" data-brand="'+b.replace(/"/g,'&quot;')+'"><span class="mgx-cb"></span><span>'+b+'</span><span class="n">'+bc[b]+'</span></button>';
+  });
+  $('mgxBrands').innerHTML=bh||'<span style="color:var(--mut)">Не найдено</span>';
+
+  /* Цилиндры */
+  var cc=counts(filtered('cyl'),'cyl');
+  var order=[3,4,6,8].concat(Object.keys(cc).map(Number).filter(function(c){return [3,4,6,8].indexOf(c)===-1}).sort());
+  var ch='';
+  order.forEach(function(c){
+    var n=cc[c]||0;if(!n&&!S.cyls[c])return;
+    ch+='<button class="mgx-chip'+(S.cyls[c]?' on':'')+(n?'':' off')+'" data-cyl="'+c+'">'+c+' цил · '+n+'</button>';
+  });
+  $('mgxCylGroup').style.display=ch?'':'none';
+  $('mgxCyls').innerHTML=ch;
+
+  var ac=activeCount();
+  $('mgxFCnt').hidden=!ac;$('mgxFCnt').textContent=ac;
+}
+
+/* ================= ВЫДАЧА ================= */
+function sorted(list){
+  var l=list.slice();
+  if(S.sort==='cheap')l.sort(function(a,b){return a.fin-b.fin});
+  else if(S.sort==='exp')l.sort(function(a,b){return b.fin-a.fin});
+  else if(S.sort==='disc')l.sort(function(a,b){return b.disc-a.disc});
+  return l;
+}
+function fmt(n){return n.toLocaleString('ru-RU')}
+function card(p){
+  var im=p.img?'<img loading="lazy" src="'+p.img+'" alt="" onerror="this.onerror=null;this.src=\''+p.imgO+'\'">':'';
+  return '<a class="mgx-card" href="'+p.url+'">'
+    +'<div class="mgx-img">'+im+(p.disc?'<span class="mgx-badge">-'+p.disc+'%</span>':'')+'</div>'
+    +'<div class="mgx-name">'+p.name+'</div>'
+    +'<div class="mgx-prices"><span class="mgx-p'+(p.disc?'':' noD')+'">'+fmt(p.fin)+' ₽</span>'
+    +(p.disc?'<span class="mgx-pold">'+fmt(p.price)+' ₽</span>':'')+'</div>'
+    +'<div class="mgx-sub"><span>'+(p.qty>0?'В наличии':'<span class="mgx-out">Под заказ</span>')+'</span>'
+    +(p.fb?'<span><span class="mgx-star">★</span> '+p.rating+' ('+p.fb+')</span>':'')+'</div>'
+    +'<span class="mgx-go">В карточку товара</span></a>';
+}
+function updateMeta(){
+  var f=filtered();
+  var w=(f.length%10===1&&f.length%100!==11)?'товар':((f.length%10>=2&&f.length%10<=4&&(f.length%100<10||f.length%100>=20))?'товара':'товаров');
+  $('mgxCount').textContent=f.length+' '+w;
+  return f;
+}
+function render(){
+  var f=updateMeta();
+  updateFacets();
+  var list=sorted(f).slice(0,S.shown);
+  grid.innerHTML=list.map(card).join('');
+  $('mgxEmpty').hidden=!!list.length;
+  $('mgxMore').hidden=f.length<=S.shown;
+}
+
+/* ================= СОБЫТИЯ ================= */
+$('mgxSort').addEventListener('change',function(){S.sort=this.value;S.shown=PAGE_SIZE;render()});
+$('mgxTypes').addEventListener('click',function(e){
+  var b=e.target.closest('[data-type]');if(!b)return;
+  S.type=b.getAttribute('data-type');S.shown=PAGE_SIZE;render();
+});
+$('mgxBrands').addEventListener('click',function(e){
+  var b=e.target.closest('[data-brand]');if(!b)return;
+  var v=b.getAttribute('data-brand');
+  if(S.brands[v])delete S.brands[v];else S.brands[v]=1;
+  S.shown=PAGE_SIZE;render();
+});
+$('mgxBrandQ').addEventListener('input',updateFacets);
+$('mgxCyls').addEventListener('click',function(e){
+  var b=e.target.closest('[data-cyl]');if(!b)return;
+  var v=b.getAttribute('data-cyl');
+  if(S.cyls[v])delete S.cyls[v];else S.cyls[v]=1;
+  S.shown=PAGE_SIZE;render();
+});
+var pdeb;
+function priceInput(){clearTimeout(pdeb);pdeb=setTimeout(function(){
+  S.pmin=$('mgxPMin').value;S.pmax=$('mgxPMax').value;S.shown=PAGE_SIZE;render();
+},350)}
+$('mgxPMin').addEventListener('input',priceInput);
+$('mgxPMax').addEventListener('input',priceInput);
+$('mgxStock').addEventListener('change',function(){S.stock=this.checked;S.shown=PAGE_SIZE;render()});
+function resetAll(){
+  S={q:S.q,type:'',brands:{},cyls:{},pmin:'',pmax:'',stock:false,sort:S.sort,shown:PAGE_SIZE};
+  $('mgxPMin').value='';$('mgxPMax').value='';$('mgxStock').checked=false;$('mgxBrandQ').value='';
+  render();
+}
+$('mgxReset').addEventListener('click',resetAll);
+$('mgxReset2').addEventListener('click',resetAll);
+$('mgxMore').addEventListener('click',function(){S.shown+=PAGE_SIZE;render()});
+$('mgxFBtn').addEventListener('click',function(){side.classList.add('open');document.body.style.overflow='hidden'});
+function closeSide(){side.classList.remove('open');document.body.style.overflow=''}
+$('mgxSideClose').addEventListener('click',closeSide);
+$('mgxApply').addEventListener('click',closeSide);
+
+
+loadCatalog();
+})();
+</script>
+
+</body>
+</html>

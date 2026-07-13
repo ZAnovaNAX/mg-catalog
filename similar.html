@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Похожие товары</title>
+<base target="_top">
+<script src="https://pay.yandex.ru/sdk/v1/pay.js" async></script>
+<style>
+:root{--blue:#1851CF;--blue-d:#123FA3;--red:#E8352E;--ink:#0F1B33;--mut:#6B7686;--line:#E6E9EF;--bg:#F5F6F8}
+html,body{margin:0;padding:0;background:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"YS Text",Arial,sans-serif;color:var(--ink);font-size:15px;line-height:1.35}
+*{box-sizing:border-box}
+.sim{max-width:1440px;margin:0 auto;padding:4px 16px 8px}
+.sim-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.sim-head h2{margin:0;font-size:24px;flex:none}
+.sim-search{flex:1;min-width:200px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:0 14px;height:42px;color:var(--mut)}
+.sim-search:focus-within{border-color:var(--blue)}
+.sim-search input{flex:1;border:0;outline:0;background:none;height:100%;color:var(--ink);font:inherit;min-width:0}
+.sim-search input::-webkit-search-cancel-button{display:none}
+.sim-all{color:var(--blue);text-decoration:none;font-weight:600;white-space:nowrap}
+.sim-all:hover{text-decoration:underline}
+.sim-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.sim-chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer;color:var(--ink)}
+.sim-chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.grid{display:grid;gap:12px}
+.mgx-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;text-decoration:none;color:var(--ink);transition:box-shadow .15s}
+.mgx-card:hover{box-shadow:0 6px 22px rgba(15,27,51,.10)}
+.mgx-img{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--bg);margin-bottom:8px}
+.mgx-img img{width:100%;height:100%;object-fit:contain;display:block}
+.mgx-hz{position:absolute;inset:0;display:flex;z-index:2}
+.mgx-hz-a{flex:1}
+.mgx-dots{position:absolute;right:8px;bottom:8px;z-index:3;background:rgba(255,255,255,.85);border-radius:999px;padding:4px 7px;display:flex;gap:4px;pointer-events:none}
+.mgx-dot{width:6px;height:6px;border-radius:50%;background:#C4CBD6}
+.mgx-dot.on{background:var(--ink)}
+@media (hover:none){.mgx-hz,.mgx-dots{display:none}}
+.mgx-badge{position:absolute;left:8px;top:8px;background:var(--red);color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;z-index:3}
+.mgx-name{font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em;margin-bottom:6px}
+.mgx-prices{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mgx-p{font-size:18px;font-weight:700;color:var(--red)}
+.mgx-p.noD{color:var(--ink)}
+.mgx-pold{color:var(--mut);text-decoration:line-through;font-size:13px}
+.mgx-pay{display:flex;flex-direction:column;gap:2px;margin-top:5px;min-height:44px}
+.mgx-pay yandex-pay-badge{display:block}
+.mgx-sub{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:12.5px;color:var(--mut)}
+.mgx-go{margin-top:10px;height:38px;border:0;border-radius:999px;background:var(--blue);color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center}
+.mgx-card:hover .mgx-go{background:var(--blue-d)}
+.mgx-skel{aspect-ratio:.62;border-radius:16px;background:linear-gradient(100deg,var(--bg) 40%,#fff 50%,var(--bg) 60%);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.mgx-skel{animation:none}}
+.sim-empty{grid-column:1/-1;color:var(--mut);padding:30px 0;text-align:center}
+@media (max-width:920px){.sim-head h2{font-size:19px}.grid{gap:10px}}
+</style>
+</head>
+<body>
+<div class="sim">
+  <div class="sim-head">
+    <h2 id="title">Похожие товары</h2>
+    <label class="sim-search">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Найти в каталоге…" autocomplete="off">
+    </label>
+    <a class="sim-all" href="https://maxigas.store/smartsearch">Все товары →</a>
+  </div>
+  <div id="chips" class="sim-chips"></div>
+  <div id="grid" class="grid"></div>
+</div>
+<script>
+(function(){
+"use strict";
+var API='https://maxigas.store/api/customer/v1/catalog';
+var STORE='https://maxigas.store';
+var YAPAY_MID='011691f1-a442-49fe-8979-326c2b74fb80';
+var ROWS=2, CARD_MIN=200, GAP=12, MOB=920;
+
+/* Категория по транслит-слагу открытой карточки. Порядок важен. */
+var SLUG_TYPES=[
+  ['remkomplekt','ремкомплект','Ремкомплекты'],
+  ['mini-kit','мини-кит','Комплекты ГБО'],
+  ['komplekt-gbo','комплект гбо','Комплекты ГБО'],
+  ['gbo-komplekt','комплект гбо','Комплекты ГБО'],
+  ['datchik','датчик','Датчики'],
+  ['filtr','фильтр','Фильтры'],
+  ['kartridzh','картридж','Фильтры'],
+  ['multiklapan','мультиклапан','Мультиклапаны'],
+  ['reduktor','редуктор','Редукторы'],
+  ['forsun','форсунки','Форсунки и рампы'],
+  ['rampa','рампа','Форсунки и рампы'],
+  ['reik','рейка','Форсунки и рампы'],
+  ['reyk','рейка','Форсунки и рампы'],
+  ['zhikl','жиклер','Форсунки и рампы'],
+  ['vzu','взу','ВЗУ и заправка'],
+  ['zapravochn','заправочный','ВЗУ и заправка'],
+  ['ballon','баллон','Баллоны'],
+  ['elektronn','электронный блок','Электроника и ЭБУ'],
+  ['blok-upravlen','блок управления','Электроника и ЭБУ'],
+  ['provodka','проводка','Электроника и ЭБУ'],
+  ['pereklyuchatel','переключатель','Электроника и ЭБУ'],
+  ['knopka','кнопка','Электроника и ЭБУ'],
+  ['emulyator','эмулятор','Электроника и ЭБУ'],
+  ['variator','вариатор','Электроника и ЭБУ'],
+  ['map-sensor','мап сенсор','Электроника и ЭБУ'],
+  ['shlang','шланг','Шланги и трубки'],
+  ['trubk','трубка','Шланги и трубки'],
+  ['rukav','рукав','Шланги и трубки'],
+  ['klapan','клапан','Клапаны и вентили'],
+  ['ventil','вентиль','Клапаны и вентили'],
+  ['smesitel','смеситель','Смесители и дозаторы'],
+  ['mikser','миксер','Смесители и дозаторы'],
+  ['dozator','дозатор','Смесители и дозаторы'],
+  ['perekhodnik','переходник','Фитинги и крепёж'],
+  ['perehodnik','переходник','Фитинги и крепёж'],
+  ['troinik','тройник','Фитинги и крепёж'],
+  ['troynik','тройник','Фитинги и крепёж'],
+  ['shtutser','штуцер','Фитинги и крепёж'],
+  ['shtucer','штуцер','Фитинги и крепёж'],
+  ['fiting','фитинг','Фитинги и крепёж'],
+  ['gaik','гайка','Фитинги и крепёж'],
+  ['gayk','гайка','Фитинги и крепёж'],
+  ['mufta','муфта','Фитинги и крепёж'],
+  ['khomut','хомут','Фитинги и крепёж'],
+  ['homut','хомут','Фитинги и крепёж'],
+  ['prokladk','прокладка','Фитинги и крепёж'],
+  ['kolts','кольцо','Фитинги и крепёж'],
+  ['kolc','кольцо','Фитинги и крепёж'],
+  ['soedinitel','соединитель','Фитинги и крепёж'],
+  ['zaglushk','заглушка','Фитинги и крепёж']
+];
+
+var grid=document.getElementById('grid');
+var chipsEl=document.getElementById('chips');
+var DATA=[], BRAND='', CUR_SLUG='', TYPE_NAME='', qDeb;
+
+/* ===== определить контекст из referrer ===== */
+var baseQuery='';
+try{
+  var ref=document.referrer||'';
+  var m=ref.match(/\/products\/([^/?#]+)/);
+  if(m){
+    CUR_SLUG=m[1];
+    for(var i=0;i<SLUG_TYPES.length;i++){
+      if(CUR_SLUG.indexOf(SLUG_TYPES[i][0])>-1){
+        baseQuery=SLUG_TYPES[i][1];TYPE_NAME=SLUG_TYPES[i][2];break;
+      }
+    }
+  }
+}catch(e){}
+if(TYPE_NAME)document.getElementById('title').textContent='Похожие товары: '+TYPE_NAME.toLowerCase();
+
+/* ===== данные ===== */
+function enrich(v){
+  var imgs=(v.media_items||[]).filter(function(x){return x.type==='IMAGE'&&x.payload&&x.payload.file_path})
+    .slice(0,6).map(function(x){return x.payload.file_path.replace(/\/orig$/,'/x480')});
+  var price=+v.price||0, fin=+v.final_price||price;
+  var brand=v.brand&&v.brand!=='Нет бренда'?v.brand:'';
+  return {id:v.id,name:v.name||'',imgs:imgs,price:price,fin:fin,brand:brand,
+    disc:(price>fin&&price>0)?Math.round((1-fin/price)*100):0,
+    slug:(v.relative_link_url||'').replace('/products/',''),
+    url:STORE+(v.relative_link_url||('/products/'+v.slug)),
+    qty:+v.total_quantity||0};
+}
+function fetchCatalog(q){
+  return fetch(API,{method:'POST',body:JSON.stringify({
+    statuses:['PUBLISHED'],characteristics:[],page:1,per_page:60,
+    collection_slug:'',category_slug:'',search_text:q||'',
+    has_discount_only:false,high_rating_only:false
+  })}).then(function(r){return r.json()});
+}
+function load(q){
+  skeletons();
+  fetchCatalog(q).then(function(d){
+    DATA=(d.views||[]).map(function(w){return enrich(w.cards[0].selectedVariant)})
+      .filter(function(p){return !CUR_SLUG||p.slug!==CUR_SLUG});
+    BRAND='';
+    buildChips();render();
+  }).catch(function(e){
+    grid.innerHTML='<div class="sim-empty">Не удалось загрузить товары</div>';
+    console.error('SIM',e);
+  });
+}
+
+/* ===== чипсы брендов ===== */
+function buildChips(){
+  var cnt={};
+  DATA.forEach(function(p){if(p.brand)cnt[p.brand]=(cnt[p.brand]||0)+1});
+  var top=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]}).slice(0,6);
+  if(top.length<2){chipsEl.innerHTML='';return}
+  var h='<button class="sim-chip on" data-b="">Все</button>';
+  top.forEach(function(b){h+='<button class="sim-chip" data-b="'+b.replace(/"/g,'&quot;')+'">'+b+' · '+cnt[b]+'</button>'});
+  chipsEl.innerHTML=h;
+}
+chipsEl.addEventListener('click',function(e){
+  var c=e.target.closest?e.target.closest('.sim-chip'):null;if(!c)return;
+  BRAND=c.getAttribute('data-b');
+  var all=chipsEl.querySelectorAll('.sim-chip');
+  for(var i=0;i<all.length;i++)all[i].className='sim-chip'+(all[i]===c?' on':'');
+  render();
+});
+
+/* ===== рендер ===== */
+function fmt(n){return n.toLocaleString('ru-RU')}
+function card(p){
+  var im=p.imgs[0]?'<img loading="lazy" src="'+p.imgs[0]+'" alt="" onerror="this.onerror=null;this.src=this.src.replace(\'/x480\',\'/orig\')">':'';
+  var sw='';
+  if(p.imgs.length>1){
+    var zs='',ds='';
+    for(var i=0;i<p.imgs.length;i++){zs+='<span class="mgx-hz-a" data-i="'+i+'"></span>';ds+='<span class="mgx-dot'+(i?'':' on')+'"></span>'}
+    sw='<span class="mgx-hz" data-imgs="'+p.imgs.join('|')+'">'+zs+'</span><span class="mgx-dots">'+ds+'</span>';
+  }
+  return '<a class="mgx-card" href="'+p.url+'">'
+    +'<div class="mgx-img">'+im+sw+(p.disc?'<span class="mgx-badge">-'+p.disc+'%</span>':'')+'</div>'
+    +'<div class="mgx-name">'+p.name+'</div>'
+    +'<div class="mgx-prices"><span class="mgx-p'+(p.disc?'':' noD')+'">'+fmt(p.fin)+' ₽</span>'
+    +(p.disc?'<span class="mgx-pold">'+fmt(p.price)+' ₽</span>':'')+'</div>'
+    +'<div class="mgx-pay">'
+    +'<yandex-pay-badge source="listing" size="m" align="left" variant="default" theme="light" sku-id="'+p.id+'" amount="'+p.fin.toFixed(2)+'" type="ultimate" merchant-id="'+YAPAY_MID+'" is-alice="false"></yandex-pay-badge>'
+    +'<yandex-pay-badge variant="simple" size="m" color="grey" theme="light" align="left" amount="'+p.fin.toFixed(2)+'" type="bnpl" merchant-id="'+YAPAY_MID+'" is-alice="false"></yandex-pay-badge>'
+    +'</div>'
+    +'<div class="mgx-sub"><span>'+(p.qty>0?'В наличии':'Под заказ')+'</span></div>'
+    +'<span class="mgx-go">В карточку товара</span></a>';
+}
+function cols(){
+  var w=grid.clientWidth||document.body.clientWidth;
+  var min=w<=MOB?160:CARD_MIN;
+  return Math.max(2,Math.floor((w+GAP)/(min+GAP)));
+}
+function render(){
+  var c=cols(), n=c*ROWS;
+  grid.style.gridTemplateColumns='repeat('+c+',1fr)';
+  var list=BRAND?DATA.filter(function(p){return p.brand===BRAND}):DATA;
+  grid.innerHTML=list.slice(0,n).map(card).join('')||'<div class="sim-empty">Ничего не нашлось</div>';
+}
+function skeletons(){
+  var c=cols();
+  grid.style.gridTemplateColumns='repeat('+c+',1fr)';
+  grid.innerHTML='';
+  for(var i=0;i<c*ROWS;i++){var d=document.createElement('div');d.className='mgx-skel';grid.appendChild(d)}
+}
+
+/* ===== поиск: серверный, лёгкий ===== */
+document.getElementById('q').addEventListener('input',function(){
+  clearTimeout(qDeb);var v=this.value.trim();
+  qDeb=setTimeout(function(){load(v||baseQuery)},350);
+});
+
+/* ===== карусель ===== */
+grid.addEventListener('mouseover',function(e){
+  var z=e.target.closest?e.target.closest('.mgx-hz-a'):null;if(!z)return;
+  var hz=z.parentNode, wrap=hz.parentNode, img=wrap.querySelector('img');if(!img)return;
+  var imgs=hz.getAttribute('data-imgs').split('|'), i=+z.getAttribute('data-i');
+  if(!imgs[i])return;
+  img.onerror=function(){this.onerror=null;this.src=imgs[i].replace('/x480','/orig')};
+  img.src=imgs[i];
+  var dots=wrap.querySelectorAll('.mgx-dot');
+  for(var d=0;d<dots.length;d++)dots[d].className='mgx-dot'+(d===i?' on':'');
+});
+grid.addEventListener('mouseout',function(e){
+  var wrap=e.target.closest?e.target.closest('.mgx-img'):null;if(!wrap)return;
+  if(wrap.contains(e.relatedTarget))return;
+  var hz=wrap.querySelector('.mgx-hz'),img=wrap.querySelector('img');if(!hz||!img)return;
+  var first=hz.getAttribute('data-imgs').split('|')[0];
+  if(img.src!==first)img.src=first;
+  var dots=wrap.querySelectorAll('.mgx-dot');
+  for(var d=0;d<dots.length;d++)dots[d].className='mgx-dot'+(d?'':' on');
+});
+
+var rt;
+window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(render,150)});
+load(baseQuery);
+})();
+</script>
+</body>
+</html>
